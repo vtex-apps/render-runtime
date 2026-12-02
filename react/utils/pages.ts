@@ -117,12 +117,15 @@ export function queryStringToMap(query: string): Record<string, any> {
 
 // The query string is written unencoded, so a literal `+`, `&` or `#` inside a
 // value would be read back as a space, a param separator or the URL fragment.
-const escapeReserved = (value: unknown): unknown =>
-  Array.isArray(value)
-    ? value.map(escapeReserved)
-    : typeof value === 'string'
+const escapeReserved = (value: unknown): unknown => {
+  if (Array.isArray(value)) {
+    return value.map(escapeReserved)
+  }
+
+  return typeof value === 'string'
     ? value.replace(/[+&#]/g, encodeURIComponent)
     : value
+}
 
 export function mapToQueryString(query: Record<string, any> = {}): string {
   return queryString.stringify(mapObjIndexed(escapeReserved, query), {
